@@ -1,0 +1,9 @@
+*.resolved
+xcuserdata/
+*.TemplatesInstalled
+/.archives/
+.generated
+.artifacts
+.DS_Store
+DerivedData
+*.rej
