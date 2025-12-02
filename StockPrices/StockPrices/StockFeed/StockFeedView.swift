@@ -9,15 +9,15 @@ import SwiftUI
 
 struct StockFeedView: View {
     @StateObject private var viewModel: StockFeedViewModel
-    @State private var selectedStock: StockSymbol? = nil
-    @State private var showingDetail = false
+    private let webSocketManager: WebSocketManager
     
-    init(viewModel: StockFeedViewModel) {
+    init(viewModel: StockFeedViewModel, webSocketManager: WebSocketManager) {
         self._viewModel = StateObject(wrappedValue: viewModel)
+        self.webSocketManager = webSocketManager
     }
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 0) {
                 // Top Bar
                 TopBarView(
@@ -32,9 +32,9 @@ struct StockFeedView: View {
                 // Stock List
                 List {
                     ForEach(viewModel.stocks) { stock in
-                        StockRowView(stock: stock) {
-                            selectedStock = stock
-                            showingDetail = true
+                        NavigationLink(destination: createDetailView(for: stock)) {
+                            StockRowView(stock: stock) {
+                            }
                         }
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
@@ -46,11 +46,6 @@ struct StockFeedView: View {
             .navigationTitle("Stock Prices")
             .navigationBarHidden(true)
         }
-        .sheet(isPresented: $showingDetail) {
-            if let stock = selectedStock {
-                StockDetailView(stock: stock)
-            }
-        }
         .onAppear {
             viewModel.onAppear()
         }
@@ -59,10 +54,17 @@ struct StockFeedView: View {
             // viewModel.stopFeed()
         }
     }
+    
+    private func createDetailView(for stock: StockSymbol) -> StockDetailView {
+        let detailAdapter = StockDetailAdapter(webSocketManager: webSocketManager)
+        let detailViewModel = StockDetailViewModel(stock: stock, adapter: detailAdapter)
+        return StockDetailView(viewModel: detailViewModel)
+    }
 }
 
 #Preview {
+    let webSocketManager = WebSocketManager()
     let mockAdapter = MockStockDataAdapter()
     let viewModel = StockFeedViewModel(adapter: mockAdapter)
-    StockFeedView(viewModel: viewModel)
+    StockFeedView(viewModel: viewModel, webSocketManager: webSocketManager)
 }

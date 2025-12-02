@@ -17,7 +17,7 @@ struct ContentView: View {
     }
     
     var body: some View {
-        StockFeedView(viewModel: viewModel)
+        StockFeedView(viewModel: viewModel, webSocketManager: webSocketManager)
     }
 }
 

@@ -71,8 +71,8 @@ class StockDataAdapter: StockDataAdapterProtocol {
     }
     
     private func syncStockData() {
-        let previousStocks = stocks
-        let newStocks = webSocketManager.symbols.sorted { $0.price > $1.price }        
+        let newStocks = webSocketManager.symbols.sorted { $0.price > $1.price }
+        stocks = newStocks
     }
     
     private func syncConnectionStatus() {

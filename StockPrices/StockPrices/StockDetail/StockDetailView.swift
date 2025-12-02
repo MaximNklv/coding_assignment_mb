@@ -11,10 +11,10 @@ struct StockDetailView: View {
     @State private var viewModel: StockDetailViewModel
     @Environment(\.presentationMode) var presentationMode
     
-    init(stock: StockSymbol) {
-        self._viewModel = State(initialValue: StockDetailViewModel(stock: stock))
+    init(viewModel: StockDetailViewModel) {
+        self._viewModel = State(initialValue: viewModel)
     }
-    
+        
     var body: some View {
         NavigationView {
             ScrollView {
@@ -37,19 +37,18 @@ struct StockDetailView: View {
                             .foregroundColor(.secondary)
                         
                         HStack(alignment: .bottom, spacing: 8) {
-                            Text(viewModel.formattedCurrentPrice)
+                            Text("$\(viewModel.formattedCurrentPrice)")
                                 .font(.system(size: 48, weight: .bold, design: .rounded))
                                 .foregroundColor(.primary)
+                            
+                            Spacer()
                             
                             VStack(alignment: .leading) {
                                 HStack(spacing: 4) {
                                     Image(systemName: viewModel.priceChangeIcon)
                                         .font(.title3)
-                                    Text(viewModel.formattedPriceChange)
-                                        .font(.title3)
-                                        .fontWeight(.semibold)
                                 }
-                                .foregroundColor(viewModel.priceChangeColor)                               
+                                .foregroundColor(viewModel.priceChangeColor)
                             }
                         }
                     }
@@ -59,12 +58,16 @@ struct StockDetailView: View {
                         RoundedRectangle(cornerRadius: 12)
                             .fill(viewModel.backgroundTintColor)
                     )
-                    
-                    // Additional Information
+                                        
+                    // Description Section
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Description")
+                        Text("About \(viewModel.displaySymbol)")
                             .font(.headline)
                             .foregroundColor(.secondary)
+                        
+                        Text(viewModel.stockDescription)
+                            .font(.body)
+                            .lineLimit(nil)
                     }
                     
                     Spacer()
@@ -72,20 +75,10 @@ struct StockDetailView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
             }
-            .navigationTitle("Stock Details")
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationBarBackButtonHidden(true)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Back") {
-                        presentationMode.wrappedValue.dismiss()
-                    }
-                }
-            }
         }
     }
 }
 
 #Preview {
-    StockDetailView(stock: StockSymbol(symbol: "AAPL", price: 150.00))
+    StockDetailView(viewModel: StockDetailViewModel(stock: .init(symbol: "AAPL", price: 250), adapter: MockStockDetailAdapter()))
 }
