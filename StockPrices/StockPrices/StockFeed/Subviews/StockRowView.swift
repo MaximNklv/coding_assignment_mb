@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-
 struct StockRowView: View {
     @State private var viewModel: StockRowViewModel
     
@@ -40,8 +39,6 @@ struct StockRowView: View {
                         Image(systemName: viewModel.arrowIconName)
                             .font(.caption)
                             .symbolEffect(.bounce, value: viewModel.stock.price)
-                        Text(viewModel.priceChangeText)
-                            .font(.caption)
                     }
                     .foregroundColor(viewModel.changeColor)
                     .contentTransition(.numericText())

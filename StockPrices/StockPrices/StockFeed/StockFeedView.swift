@@ -23,6 +23,7 @@ struct StockFeedView: View {
                 TopBarView(
                     isConnected: viewModel.isConnected,
                     connectionStatus: viewModel.connectionStatus,
+                    onToggleConnection: viewModel.toggleConnection
                 )
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)

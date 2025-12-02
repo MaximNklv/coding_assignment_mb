@@ -25,13 +25,9 @@ class StockRowViewModel: ObservableObject {
     }
         
     var priceText: String {
-        "\(stock.price)"
+        String(format: "%.2f", stock.price)
     }
-    
-    var priceChangeText: String {
-        return "\(stock.priceChange)"
-    }
-        
+            
     var arrowIconName: String {
         stock.isPositiveChange ? "arrow.up.right" : "arrow.down.right"
     }

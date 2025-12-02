@@ -26,7 +26,7 @@ class StockFeedViewModel: ObservableObject {
     }
     
     func onAppear() {
-        adapter.startDataUpdates()
+        // do nothing
     }
     
     func onDisappear() {
@@ -71,5 +71,21 @@ class StockFeedViewModel: ObservableObject {
     
     func reconnect() {
         adapter.reconnect()
+    }
+    
+    func startFeed() {
+        adapter.startDataUpdates()
+    }
+    
+    func stopFeed() {
+        adapter.stopDataUpdates()
+    }
+    
+    func toggleConnection() {
+        if isConnected {
+            stopFeed()
+        } else {
+            startFeed()
+        }
     }
 }
