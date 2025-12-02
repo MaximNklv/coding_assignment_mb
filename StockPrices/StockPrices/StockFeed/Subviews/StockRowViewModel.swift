@@ -11,12 +11,10 @@ import Combine
 class StockRowViewModel: ObservableObject {
     
     let stock: StockSymbol
-    let onTap: () -> Void
     var isPressed = false
     
-    init(stock: StockSymbol, onTap: @escaping () -> Void) {
+    init(stock: StockSymbol) {
         self.stock = stock
-        self.onTap = onTap
     }
     
     // MARK: - Computed Properties
@@ -63,9 +61,5 @@ class StockRowViewModel: ObservableObject {
         withAnimation(.easeInOut(duration: 0.1)) {
             isPressed = false
         }
-    }
-    
-    func handleTap() {
-        onTap()
-    }
+    }    
 }

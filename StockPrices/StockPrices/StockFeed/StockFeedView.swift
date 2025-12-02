@@ -34,9 +34,9 @@ struct StockFeedView: View {
                 List {
                     ForEach(viewModel.stocks) { stock in
                         NavigationLink(destination: createDetailView(for: stock)) {
-                            StockRowView(stock: stock) {
-                            }
+                            StockRowView(stock: stock)
                         }
+                        .buttonStyle(PlainButtonStyle())
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     }
