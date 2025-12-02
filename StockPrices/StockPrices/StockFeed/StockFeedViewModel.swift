@@ -14,24 +14,44 @@ class StockFeedViewModel: ObservableObject {
     @Published var isConnected: Bool = false
     @Published var connectionStatus: String = "Disconnected"
     
-    private let webSocketManager = WebSocketManager()
     private var cancellables = Set<AnyCancellable>()
     private var updateTimer: Timer?
+    private let adapter: any StockDataAdapterProtocol
     
-    init() {
-        loadInitialData()
+    init(
+        adapter: any StockDataAdapterProtocol
+    ) {
+        self.adapter = adapter
+        setupDataBinding()
     }
     
     func onAppear() {
+        adapter.startDataUpdates()
+    }
+    
+    func onDisappear() {
+        adapter.stopDataUpdates()
+    }
+    
+    private func setupDataBinding() {
+        adapter.stocksPublisher
+            .receive(on: DispatchQueue.main)
+            .assign(to: \.stocks, on: self)
+            .store(in: &cancellables)
         
+        adapter.connectionStatusPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] status in
+                self?.updateConnectionStatus(status)
+            }
+            .store(in: &cancellables)
     }
     
     private func loadInitialData() {
+        adapter.loadInitialStocks()
     }
     
-    private func updateConnectionStatus() {
-        let status = webSocketManager.connectionStatus
-        
+    private func updateConnectionStatus(_ status: WebSocketManager.ConnectionStatus) {
         switch status {
         case .connected:
             isConnected = true
@@ -46,7 +66,10 @@ class StockFeedViewModel: ObservableObject {
     }
             
     func selectStock(_ stock: StockSymbol) {
-        // This will be used for navigation to detail view
         print("Selected stock: \(stock.symbol)")
+    }
+    
+    func reconnect() {
+        adapter.reconnect()
     }
 }

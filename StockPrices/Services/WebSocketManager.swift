@@ -9,7 +9,7 @@ import Foundation
 import Network
 
 @MainActor
-class WebSocketManager: NSObject {
+class WebSocketManager {
     var symbols: [StockSymbol] = [
         StockSymbol(symbol: "AAPL", price: 150.00),
         StockSymbol(symbol: "GOOGL", price: 2800.00),
@@ -39,7 +39,11 @@ class WebSocketManager: NSObject {
     ]
     
     var connectionStatus: ConnectionStatus = .disconnected
-    var lastMessage: String = ""
+    var lastMessage: String = "" {
+        didSet {
+            print(lastMessage)
+        }
+    }
     
     private var webSocketTask: URLSessionWebSocketTask?
     private var timer: Timer?
@@ -62,12 +66,7 @@ class WebSocketManager: NSObject {
             }
         }
     }
-    
-    override init() {
-        super.init()
-        connect()
-    }
-        
+            
     func connect() {
         guard (connectionStatus != .connected) && connectionStatus != .connecting else { return }
         

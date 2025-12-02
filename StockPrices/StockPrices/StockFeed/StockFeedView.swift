@@ -8,9 +8,13 @@
 import SwiftUI
 
 struct StockFeedView: View {
-    @StateObject private var viewModel = StockFeedViewModel()
+    @StateObject private var viewModel: StockFeedViewModel
     @State private var selectedStock: StockSymbol? = nil
     @State private var showingDetail = false
+    
+    init(viewModel: StockFeedViewModel) {
+        self._viewModel = StateObject(wrappedValue: viewModel)
+    }
     
     var body: some View {
         NavigationView {
@@ -37,11 +41,6 @@ struct StockFeedView: View {
                     }
                 }
                 .listStyle(PlainListStyle())
-                .refreshable {
-                    // Pull to refresh functionality
-                    // TODO?
-                }
-                
                 Spacer()
             }
             .navigationTitle("Stock Prices")
@@ -62,30 +61,8 @@ struct StockFeedView: View {
     }
 }
 
-struct TopBarView: View {
-    let isConnected: Bool
-    let connectionStatus: String
-    
-    var body: some View {
-        HStack {
-            // Left: Connection Status
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(isConnected ? Color.green : Color.red)
-                    .frame(width: 12, height: 12)
-                    .animation(.easeInOut(duration: 0.3), value: isConnected)
-                
-                Text(connectionStatus)
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundColor(.secondary)
-            }
-            
-            Spacer()
-        }
-    }
-}
-
 #Preview {
-    StockFeedView()
+    let mockAdapter = MockStockDataAdapter()
+    let viewModel = StockFeedViewModel(adapter: mockAdapter)
+    StockFeedView(viewModel: viewModel)
 }
