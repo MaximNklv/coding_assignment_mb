@@ -8,12 +8,15 @@
 import Foundation
 import Combine
 
+typealias StockID = String
+
 @MainActor
 class StockFeedViewModel: ObservableObject {
-    @Published var stocks: [StockSymbol] = []
+    private var stockModels: [StockID: StockRowViewModel] = [:]
     @Published var isConnected: Bool = false
     @Published var connectionStatus: String = "Disconnected"
-    
+    @Published private(set) var stocks: [StockRowViewModel] = [] // Trigger for UI updates
+        
     private var cancellables = Set<AnyCancellable>()
     private var updateTimer: Timer?
     private let adapter: any StockDataAdapterProtocol
@@ -34,15 +37,37 @@ class StockFeedViewModel: ObservableObject {
     }
     
     private func setupDataBinding() {
-        adapter.stocksPublisher
-            .assign(to: \.stocks, on: self)
-            .store(in: &cancellables)
+        adapter.stocksPublisher.sink(receiveValue: { [weak self] symbols in
+            self?.applyUpdates(symbols)
+        })
+        .store(in: &cancellables)
         
         adapter.connectionStatusPublisher
             .sink { [weak self] status in
                 self?.updateConnectionStatus(status)
             }
             .store(in: &cancellables)
+    }
+    
+    private func applyUpdates(_ symbols: [StockSymbol]) {
+        for symbol in symbols {
+            let price = String(format: "%.2f", symbol.price)
+            let indicator: StockRowViewModel.PriceChangeIndicator = symbol.isPositiveChange ? .up : .down
+            
+            if let vm = stockModels[symbol.symbol] {
+                vm.price = price
+                vm.indicator = indicator
+            } else {
+                let vm = StockRowViewModel(
+                    price: price,
+                    id: symbol.symbol,
+                    symbol: symbol.symbol
+                )
+                stockModels[symbol.symbol] = vm
+            }
+        }
+
+        stocks = stockModels.values.sorted { $0.price < $1.price }
     }
     
     private func loadInitialData() {

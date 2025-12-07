@@ -12,34 +12,30 @@ import Combine
 @MainActor
 @Observable
 class StockDetailViewModel {
-    struct DetailRowData {
-        let title: String
-        let value: String
-    }
-
-    private(set) var stock: StockSymbol
+    var stockVM: StockRowViewModel
+    
     private let adapter: any StockDetailAdapterProtocol
     private var cancellables = Set<AnyCancellable>()
     
-    init(stock: StockSymbol, adapter: any StockDetailAdapterProtocol) {
-        self.stock = stock
+    init(stockVM: StockRowViewModel, adapter: any StockDetailAdapterProtocol) {
+        self.stockVM = stockVM
         self.adapter = adapter
         
         // Start tracking the symbol
-        adapter.startTracking(symbol: stock.symbol)
+        adapter.startTracking(symbol: stockVM.id)
         
         // Subscribe to stock updates
         adapter.stockPublisher
             .compactMap { $0 }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] updatedStock in
-                self?.stock = updatedStock
+                guard let self = self else { return }
+                self.stockVM.price = String(format: "%.2f", updatedStock.price)
+                self.stockVM.indicator = updatedStock.isPositiveChange ? .up : .down
             }
             .store(in: &cancellables)
     }
-        
-    // MARK: - Connection Management
-    
+            
     var connectionStatus: WebSocketManager.ConnectionStatus {
         adapter.connectionStatus
     }
@@ -47,37 +43,9 @@ class StockDetailViewModel {
     func reconnect() {
         adapter.reconnect()
     }
-    
-    // MARK: - Computed Properties for View Logic
-    
-    var displaySymbol: String {
-        stock.symbol
-    }
-    
-    var formattedCurrentPrice: String {
-        String(format: "%.2f", stock.price)
-    }
-                
-    var priceChangeColor: Color {
-        stock.isPositiveChange ? .green : .red
-    }
-    
-    var priceChangeIcon: String {
-        stock.isPositiveChange ? "arrow.up.right" : "arrow.down.right"
-    }
-    
-    var backgroundTintColor: Color {
-        (stock.isPositiveChange ? Color.green : Color.red).opacity(0.1)
-    }
-    
-    var formattedTimestamp: String {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter.string(from: stock.timestamp)
-    }
-    
+        
     var stockDescription: String {
-        switch displaySymbol {
+        switch stockVM.symbol {
         case "AAPL":
             return "Apple Inc. is an American multinational technology company that designs, develops, and sells consumer electronics, computer software, and online services. The company is best known for its iPhone smartphones, iPad tablets, Mac computers, and Apple Watch smartwatches."
         case "GOOGL":
@@ -91,9 +59,5 @@ class StockDetailViewModel {
         default:
             return "This is a publicly traded company symbol tracked in real-time. Price data is updated continuously during market hours."
         }
-    }
-    
-    func updateStock(_ newStock: StockSymbol) {
-        self.stock = newStock
     }
 }

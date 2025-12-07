@@ -7,8 +7,7 @@
 
 import Foundation
 
-struct StockSymbol: Identifiable, Codable {
-    let id = UUID()
+struct StockSymbol: Codable {
     let symbol: String
     var price: Double
     var previousPrice: Double

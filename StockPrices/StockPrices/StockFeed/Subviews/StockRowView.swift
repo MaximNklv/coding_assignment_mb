@@ -8,16 +8,16 @@
 import SwiftUI
 
 struct StockRowView: View {
-    @State private var viewModel: StockRowViewModel
+    @ObservedObject var viewModel: StockRowViewModel
     
-    init(stock: StockSymbol) {
-        _viewModel = State(initialValue: StockRowViewModel(stock: stock))
+    init(viewModel: StockRowViewModel) {
+        self.viewModel = viewModel
     }
     
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(viewModel.symbolText)
+                Text(viewModel.symbol)
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundColor(.primary)
@@ -26,18 +26,18 @@ struct StockRowView: View {
             Spacer()
             
             VStack(alignment: .trailing, spacing: 4) {
-                Text(viewModel.priceText)
+                Text(viewModel.price)
                     .font(.title2)
                     .fontWeight(.semibold)
                     .foregroundColor(.primary)
                     .contentTransition(.numericText())
                 
                 HStack(spacing: 4) {
-                    Image(systemName: viewModel.arrowIconName)
+                    Image(systemName: viewModel.indicator.arrowIconName)
                         .font(.caption)
-                        .symbolEffect(.bounce, value: viewModel.stock.price)
+                        .symbolEffect(.bounce, value: viewModel.price)
                 }
-                .foregroundColor(viewModel.changeColor)
+                .foregroundColor(viewModel.indicator.color)
                 .contentTransition(.numericText())
             }
         }
@@ -45,15 +45,18 @@ struct StockRowView: View {
         .padding(.horizontal, 16)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(viewModel.backgroundGradient)
-                .animation(.easeInOut(duration: 0.3), value: viewModel.stock.price)
+                .fill(viewModel.indicator.backgroundGradient)
         )
     }
 }
 
 #Preview {
     StockRowView(
-        stock: StockSymbol(symbol: "AAPL", price: 150.00)
+        viewModel: StockRowViewModel(
+            price: "250.00",
+            id: "AAPL",
+            symbol: "AAPL"
+        )
     )
     .padding()
 }

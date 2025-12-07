@@ -31,17 +31,18 @@ struct StockFeedView: View {
                 .shadow(radius: 1, y: 1)
                 
                 // Stock List
-                List {
-                    ForEach(viewModel.stocks) { stock in
-                        NavigationLink(destination: createDetailView(for: stock)) {
-                            StockRowView(stock: stock)
+                ScrollView {
+                    LazyVStack(spacing: 8) {
+                        ForEach(viewModel.stocks, id: \.id) { stockVM in
+                            NavigationLink(destination: createDetailView(for: stockVM)) {
+                                StockRowView(viewModel: stockVM)
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .padding(.horizontal, 16)
                         }
-                        .buttonStyle(PlainButtonStyle())
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     }
+                    .padding(.vertical, 8)
                 }
-                .listStyle(PlainListStyle())
                 Spacer()
             }
             .navigationTitle("Stock Prices")
@@ -56,9 +57,9 @@ struct StockFeedView: View {
         }
     }
     
-    private func createDetailView(for stock: StockSymbol) -> StockDetailView {
+    private func createDetailView(for stockVM: StockRowViewModel) -> StockDetailView {
         let detailAdapter = StockDetailAdapter(webSocketManager: webSocketManager)
-        let detailViewModel = StockDetailViewModel(stock: stock, adapter: detailAdapter)
+        let detailViewModel = StockDetailViewModel(stockVM: stockVM, adapter: detailAdapter)
         return StockDetailView(viewModel: detailViewModel)
     }
 }

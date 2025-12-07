@@ -21,7 +21,7 @@ struct StockDetailView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     // Header Section
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(viewModel.displaySymbol)
+                        Text(viewModel.stockVM.symbol)
                             .font(.largeTitle)
                             .fontWeight(.bold)
                         
@@ -37,7 +37,7 @@ struct StockDetailView: View {
                             .foregroundColor(.secondary)
                         
                         HStack(alignment: .bottom, spacing: 8) {
-                            Text("$\(viewModel.formattedCurrentPrice)")
+                            Text("$\(viewModel.stockVM.price)")
                                 .font(.system(size: 48, weight: .bold, design: .rounded))
                                 .foregroundColor(.primary)
                             
@@ -45,10 +45,10 @@ struct StockDetailView: View {
                             
                             VStack(alignment: .leading) {
                                 HStack(spacing: 4) {
-                                    Image(systemName: viewModel.priceChangeIcon)
+                                    Image(systemName: viewModel.stockVM.indicator.arrowIconName)
                                         .font(.title3)
                                 }
-                                .foregroundColor(viewModel.priceChangeColor)
+                                .foregroundColor(viewModel.stockVM.indicator.color)
                             }
                         }
                     }
@@ -56,12 +56,12 @@ struct StockDetailView: View {
                     .padding(.horizontal, 20)
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(viewModel.backgroundTintColor)
+                            .fill(viewModel.stockVM.indicator.backgroundGradient)
                     )
                                         
                     // Description Section
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("About \(viewModel.displaySymbol)")
+                        Text("About \(viewModel.stockVM.symbol)")
                             .font(.headline)
                             .foregroundColor(.secondary)
                         
@@ -80,5 +80,14 @@ struct StockDetailView: View {
 }
 
 #Preview {
-    StockDetailView(viewModel: StockDetailViewModel(stock: .init(symbol: "AAPL", price: 250), adapter: MockStockDetailAdapter()))
+    StockDetailView(
+        viewModel: StockDetailViewModel(
+            stockVM: StockRowViewModel(
+                price: "250.00",
+                id: "AAPL",
+                symbol: "AAPL"
+            ),
+            adapter: MockStockDetailAdapter()
+        )
+    )
 }
