@@ -9,6 +9,7 @@ import SwiftUI
 
 struct StockFeedView: View {
     @StateObject private var viewModel: StockFeedViewModel
+    @EnvironmentObject private var router: DeepLinkRouter
     private let webSocketManager: WebSocketManager
     
     init(viewModel: StockFeedViewModel, webSocketManager: WebSocketManager) {
@@ -17,56 +18,60 @@ struct StockFeedView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                // Top Bar
-                TopBarView(
-                    isConnected: viewModel.isConnected,
-                    connectionStatus: viewModel.connectionStatus,
-                    onToggleConnection: viewModel.toggleConnection
-                )
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .background(Color(UIColor.systemBackground))
-                .shadow(radius: 1, y: 1)
-                
-                // Stock List
-                ScrollView {
-                    LazyVStack(spacing: 8) {
-                        ForEach(viewModel.stocks, id: \.id) { stockVM in
-                            NavigationLink(destination: createDetailView(for: stockVM)) {
-                                StockRowView(viewModel: stockVM)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .padding(.horizontal, 16)
+        VStack(spacing: 0) {
+            // Top Bar
+            TopBarView(
+                isConnected: viewModel.isConnected,
+                connectionStatus: viewModel.connectionStatus,
+                onToggleConnection: viewModel.toggleConnection
+            )
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Color(UIColor.systemBackground))
+            .shadow(radius: 1, y: 1)
+            
+            // Stock List
+            ScrollView {
+                LazyVStack(spacing: 8) {
+                    ForEach(viewModel.stocks, id: \.id) { stockVM in
+                        Button {
+                            navigateToStock(stockVM.symbol)
+                        } label: {
+                            StockRowView(viewModel: stockVM)
                         }
+                        .buttonStyle(PlainButtonStyle())
+                        .padding(.horizontal, 16)
                     }
-                    .padding(.vertical, 8)
                 }
-                Spacer()
+                .padding(.vertical, 8)
             }
-            .navigationTitle("Stock Prices")
-            .navigationBarHidden(true)
+            
+            Spacer()
         }
         .onAppear {
             viewModel.onAppear()
         }
         .onDisappear {
-            // Optionally stop the feed when view disappears
-            // viewModel.stopFeed()
         }
     }
     
-    private func createDetailView(for stockVM: StockRowViewModel) -> StockDetailView {
-        let detailAdapter = StockDetailAdapter(webSocketManager: webSocketManager)
-        let detailViewModel = StockDetailViewModel(stockVM: stockVM, adapter: detailAdapter)
-        return StockDetailView(viewModel: detailViewModel)
+    private func navigateToStock(_ symbol: String) {
+        router.currentPath.append(StockDetailRoute(symbol: symbol))
+    }
+    
+    private func testDeepLink(_ symbol: String) {
+        if let url = URL(string: "stocks://symbol/\(symbol)") {
+            router.handle(url)
+        }
     }
 }
 
 #Preview {
-    let webSocketManager = WebSocketManager()
-    let mockAdapter = MockStockDataAdapter()
-    let viewModel = StockFeedViewModel(adapter: mockAdapter)
-    StockFeedView(viewModel: viewModel, webSocketManager: webSocketManager)
+    let container = MockDependencyContainer()
+    let viewModel = container.createStockFeedViewModel()
+    
+    NavigationStack {
+        StockFeedView(viewModel: viewModel, webSocketManager: container.webSocketManager)
+    }
+    .environmentObject(container.deepLinkRouter)
 }

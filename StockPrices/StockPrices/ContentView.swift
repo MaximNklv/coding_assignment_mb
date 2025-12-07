@@ -8,16 +8,10 @@
 import SwiftUI
 
 struct ContentView: View {
-    private let webSocketManager = WebSocketManager()
-    private let viewModel: StockFeedViewModel
-    
-    init() {
-        let adapter = StockDataAdapter(webSocketManager: webSocketManager)
-        self.viewModel = StockFeedViewModel(adapter: adapter)
-    }
+    private let container = DependencyContainer()
     
     var body: some View {
-        StockFeedView(viewModel: viewModel, webSocketManager: webSocketManager)
+        RootNavigationView(container: container)
     }
 }
 

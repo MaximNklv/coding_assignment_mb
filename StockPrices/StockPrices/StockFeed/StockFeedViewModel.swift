@@ -67,7 +67,10 @@ class StockFeedViewModel: ObservableObject {
             }
         }
 
-        stocks = stockModels.values.sorted { $0.price < $1.price }
+        stocks = symbols
+            .sorted { $0.price > $1.price }
+            .map { stockModels[$0.symbol] }
+            .compactMap { $0 }
     }
     
     private func loadInitialData() {
@@ -87,11 +90,7 @@ class StockFeedViewModel: ObservableObject {
             connectionStatus = "Disconnected"
         }
     }
-            
-    func selectStock(_ stock: StockSymbol) {
-        print("Selected stock: \(stock.symbol)")
-    }
-    
+                
     func reconnect() {
         adapter.reconnect()
     }

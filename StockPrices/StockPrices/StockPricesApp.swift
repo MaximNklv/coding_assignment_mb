@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct StockPricesApp: App {
+    private let container = DependencyContainer()
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootNavigationView(container: container)
         }
     }
 }
