@@ -26,7 +26,7 @@ class StockFeedViewModel: ObservableObject {
     }
     
     func onAppear() {
-        // do nothing
+        startFeed()
     }
     
     func onDisappear() {
@@ -35,12 +35,10 @@ class StockFeedViewModel: ObservableObject {
     
     private func setupDataBinding() {
         adapter.stocksPublisher
-            .receive(on: DispatchQueue.main)
             .assign(to: \.stocks, on: self)
             .store(in: &cancellables)
         
         adapter.connectionStatusPublisher
-            .receive(on: DispatchQueue.main)
             .sink { [weak self] status in
                 self?.updateConnectionStatus(status)
             }

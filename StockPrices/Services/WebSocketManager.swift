@@ -7,10 +7,11 @@
 
 import Foundation
 import Network
+import Combine
 
 @MainActor
-class WebSocketManager {
-    var symbols: [StockSymbol] = [
+class WebSocketManager: ObservableObject {
+    private var _symbols: [StockSymbol] = [
         StockSymbol(symbol: "AAPL", price: 150.00),
         StockSymbol(symbol: "GOOGL", price: 2800.00),
         StockSymbol(symbol: "MSFT", price: 330.00),
@@ -38,15 +39,25 @@ class WebSocketManager {
         StockSymbol(symbol: "PLTR", price: 58.00)
     ]
     
-    var connectionStatus: ConnectionStatus = .disconnected
-    var lastMessage: String = "" {
+    private let symbolsSubject = PassthroughSubject<[StockSymbol], Never>()
+    
+    var symbols: AnyPublisher<[StockSymbol], Never> {
+        symbolsSubject.eraseToAnyPublisher()
+    }
+    
+    var currentSymbols: [StockSymbol] {
+        _symbols
+    }
+    
+    @Published var connectionStatus: ConnectionStatus = .disconnected
+    @Published var lastMessage: String = "" {
         didSet {
             print(lastMessage)
         }
     }
     
     private var webSocketTask: URLSessionWebSocketTask?
-    private var timer: Timer?
+    private var updateTask: Task<Void, Never>?
     private let socketURL = URL(string: "wss://ws.postman-echo.com/raw")!
     
     enum WebSocketError: Error {
@@ -87,14 +98,15 @@ class WebSocketManager {
                 self.connectionStatus = .connected
                 self.startPriceUpdates()
             } else {
-                let error = WebSocketError.connection("Failed to connect")
+                self.connectionStatus = .disconnected
+                self.lastMessage = "Failed to connect"
             }
         }
     }
     
     func disconnect() {
-        timer?.invalidate()
-        timer = nil
+        updateTask?.cancel()
+        updateTask = nil
         webSocketTask?.cancel(with: .goingAway, reason: nil)
         webSocketTask = nil
         connectionStatus = .disconnected
@@ -109,31 +121,32 @@ class WebSocketManager {
     }
     
     private func startPriceUpdates() {
-        timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
-            Task { @MainActor in
-                self.sendRandomPriceUpdates()
+        updateTask?.cancel()
+        updateTask = Task { @MainActor in
+            while !Task.isCancelled {
+                sendRandomPriceUpdates()
+                try? await Task.sleep(for: .seconds(2))
             }
         }
     }
     
     private func sendRandomPriceUpdates() {
-        for i in 0..<symbols.count {
-            // Generate random price change (-5% to +5%)
-            let changePercentage = Double.random(in: -0.05...0.05)
-            let currentPrice = symbols[i].price
+        var updatedSymbols = _symbols
+        let now = Date() // Single timestamp for all updates
+        
+        for i in 0..<updatedSymbols.count {
+            // random price change (-5% to +5%)
+            let changePercentage = Double.random(in: -0.10...0.10)
+            let currentPrice = updatedSymbols[i].price
             let newPrice = currentPrice * (1 + changePercentage)
             
-            let priceUpdate = PriceUpdate(
-                symbol: symbols[i].symbol,
-                price: newPrice,
-                timestamp: ISO8601DateFormatter().string(from: Date())
-            )
-            
-            Task {
-                await sendMessage(priceUpdate)
-            }
+            updatedSymbols[i].previousPrice = updatedSymbols[i].price
+            updatedSymbols[i].price = newPrice
+            updatedSymbols[i].timestamp = now
         }
+        
+        _symbols = updatedSymbols
+        symbolsSubject.send(_symbols)
     }
     
     private func sendMessage(_ priceUpdate: PriceUpdate) async {
@@ -146,7 +159,7 @@ class WebSocketManager {
             let message = URLSessionWebSocketTask.Message.string(jsonString)
             try await webSocketTask?.send(message)
         } catch {
-            let error: WebSocketError = .connection("Send failed: \(error.localizedDescription)")
+            lastMessage = "Send failed: \(error.localizedDescription)"
         }
     }
     
@@ -159,8 +172,9 @@ class WebSocketManager {
                     self?.receiveMessage() // Continue listening
                 }
             case .failure(let error):
-                Task { @MainActor in
-                    let error: WebSocketError = .connection("Receive failed: \(error.localizedDescription)")
+                Task { @MainActor [weak self] in
+                    self?.lastMessage = "Receive failed: \(error.localizedDescription)"
+                    self?.connectionStatus = .disconnected
                 }
             }
         }
@@ -182,8 +196,11 @@ class WebSocketManager {
     }
     
     private func updateSymbolPrice(_ priceUpdate: PriceUpdate) {
-        if let index = symbols.firstIndex(where: { $0.symbol == priceUpdate.symbol }) {
-            symbols[index].updatePrice(priceUpdate.price)
+        if let index = _symbols.firstIndex(where: { $0.symbol == priceUpdate.symbol }) {
+            var updatedSymbols = _symbols
+            updatedSymbols[index].updatePrice(priceUpdate.price)
+            _symbols = updatedSymbols
+            symbolsSubject.send(_symbols)
         }
     }
 }

@@ -33,7 +33,7 @@ class StockDataAdapter: StockDataAdapterProtocol {
     var connectionStatusPublisher: Published<WebSocketManager.ConnectionStatus>.Publisher { $connectionStatus }
     
     private let webSocketManager: WebSocketManager
-    private var updateTimer: Timer?
+    private var cancellables = Set<AnyCancellable>()
     
     init(webSocketManager: WebSocketManager) {
         self.webSocketManager = webSocketManager
@@ -43,39 +43,40 @@ class StockDataAdapter: StockDataAdapterProtocol {
     }
     
     func loadInitialStocks() {
-        stocks = webSocketManager.symbols.sorted { $0.price > $1.price }
         connectionStatus = webSocketManager.connectionStatus
     }
     
     func startDataUpdates() {
-        updateTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.syncStockData()
-                self?.syncConnectionStatus()
+        // Subscribe to WebSocketManager's symbols publisher
+        webSocketManager.symbols
+            .map { symbols in
+                symbols.sorted { $0.price > $1.price }
             }
-        }
+            .assign(to: \.stocks, on: self)
+            .store(in: &cancellables)
         
+        // Subscribe to WebSocketManager's connectionStatus publisher
+        webSocketManager.$connectionStatus
+            .assign(to: \.connectionStatus, on: self)
+            .store(in: &cancellables)
+        
+        // Immediately load current data
+        loadInitialStocks()
+        
+        // Ensure connection is active
         if webSocketManager.connectionStatus == .disconnected {
             webSocketManager.connect()
+        } else if webSocketManager.connectionStatus == .connected {
+            connectionStatus = webSocketManager.connectionStatus
         }
     }
     
     func stopDataUpdates() {
-        updateTimer?.invalidate()
-        updateTimer = nil
+        cancellables.removeAll()
         webSocketManager.disconnect()
     }
     
     func reconnect() {
         webSocketManager.reconnect()
-    }
-    
-    private func syncStockData() {
-        let newStocks = webSocketManager.symbols.sorted { $0.price > $1.price }
-        stocks = newStocks
-    }
-    
-    private func syncConnectionStatus() {
-        connectionStatus = webSocketManager.connectionStatus
     }
 }

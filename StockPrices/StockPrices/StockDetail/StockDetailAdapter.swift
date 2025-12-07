@@ -29,7 +29,7 @@ class StockDetailAdapter: StockDetailAdapterProtocol {
     }
     
     private let webSocketManager: WebSocketManager
-    private var updateTimer: Timer?
+    private var cancellables = Set<AnyCancellable>()
     private var trackedSymbol: String?
     
     init(webSocketManager: WebSocketManager) {
@@ -39,7 +39,7 @@ class StockDetailAdapter: StockDetailAdapterProtocol {
     func startTracking(symbol: String) {
         trackedSymbol = symbol
         
-        if let existingStock = webSocketManager.symbols.first(where: { $0.symbol == symbol }) {
+        if let existingStock = webSocketManager.currentSymbols.first(where: { $0.symbol == symbol }) {
             stock = existingStock
         } else {
             // Create placeholder stock if not found
@@ -48,12 +48,19 @@ class StockDetailAdapter: StockDetailAdapterProtocol {
         
         connectionStatus = webSocketManager.connectionStatus
         
-        updateTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.syncStockData()
-                self?.syncConnectionStatus()
+        // Subscribe to WebSocket manager updates
+        webSocketManager.symbols
+            .sink { [weak self] symbols in
+                self?.updateStockFromSymbols(symbols)
             }
-        }
+            .store(in: &cancellables)
+        
+        // Subscribe to connection status changes
+        webSocketManager.$connectionStatus
+            .sink { [weak self] status in
+                self?.connectionStatus = status
+            }
+            .store(in: &cancellables)
         
         if webSocketManager.connectionStatus == .disconnected {
             webSocketManager.connect()
@@ -61,8 +68,7 @@ class StockDetailAdapter: StockDetailAdapterProtocol {
     }
     
     func stopTracking() {
-        updateTimer?.invalidate()
-        updateTimer = nil
+        cancellables.removeAll()
         trackedSymbol = nil
         stock = nil
     }
@@ -71,16 +77,12 @@ class StockDetailAdapter: StockDetailAdapterProtocol {
         webSocketManager.reconnect()
     }
     
-    private func syncStockData() {
+    private func updateStockFromSymbols(_ symbols: [StockSymbol]) {
         guard let symbol = trackedSymbol else { return }
         
-        if let updatedStock = webSocketManager.symbols.first(where: { $0.symbol == symbol }) {
+        if let updatedStock = symbols.first(where: { $0.symbol == symbol }) {
             stock = updatedStock
         }
-    }
-    
-    private func syncConnectionStatus() {
-        connectionStatus = webSocketManager.connectionStatus
     }
 }
 
