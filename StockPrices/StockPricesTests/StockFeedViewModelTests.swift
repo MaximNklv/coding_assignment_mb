@@ -14,7 +14,8 @@ struct StockFeedViewModelTests {
     
     @Test("Initial state should be correct")
     func initialState() async throws {
-        let viewModel = StockFeedViewModel()
+        let service = MockStockDataService()
+        let viewModel = StockFeedViewModel(service: service)
         
         // Initially should not be connected or active
         #expect(!viewModel.isConnected, "Should start disconnected")
@@ -22,19 +23,22 @@ struct StockFeedViewModelTests {
     
     @Test("Starting feed should update state")
     func startFeed() async throws {
-        let viewModel = StockFeedViewModel()
+        let service = MockStockDataService()
+        let viewModel = StockFeedViewModel(service: service)
         // TODO:
     }
     
     @Test("Stopping feed should update state")
     func stopFeed() async throws {
-        let viewModel = StockFeedViewModel()
+        let service = MockStockDataService()
+        let viewModel = StockFeedViewModel(service: service)
         // TODO:
     }
         
     @Test("Stocks should be sorted by price")
     func stocksSortedByPrice() async throws {
-        let viewModel = StockFeedViewModel()
+        let service = MockStockDataService()
+        let viewModel = StockFeedViewModel(service: service)
         
         // Allow some time for data to load
         try await Task.sleep(for: .milliseconds(100))

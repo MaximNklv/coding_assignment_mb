@@ -7,6 +7,7 @@
 
 import Testing
 @testable import StockPrices
+internal import SwiftUI
 
 @Suite("StockDetailViewModel Tests")
 @MainActor
@@ -17,18 +18,29 @@ struct StockDetailViewModelTests {
         let mockStock = StockSymbol(symbol: "AAPL", price: 150.00)
         let mockAdapter = MockStockDetailAdapter()
         
-        let viewModel = StockDetailViewModel(stock: mockStock, adapter: mockAdapter)
+        let viewModel = StockDetailViewModel(
+            price: "150.00",
+            indicator: .none,
+            id: "AAPL",
+            symbol: "AAPL",
+            adapter: mockAdapter
+        )
         
-        #expect(viewModel.displaySymbol == "AAPL")
-        #expect(viewModel.formattedCurrentPrice == "150.00")
+        #expect(viewModel.symbol == "AAPL")
+        #expect(viewModel.price == "150.00")
     }
     
     @Test("ViewModel updates when adapter provides new stock data")
     func stockDataUpdate() async throws {
-        let mockStock = StockSymbol(symbol: "AAPL", price: 150.00)
         let mockAdapter = MockStockDetailAdapter()
         
-        let viewModel = StockDetailViewModel(stock: mockStock, adapter: mockAdapter)
+        let viewModel = StockDetailViewModel(
+            price: "150.00",
+            indicator: .none,
+            id: "AAPL",
+            symbol: "AAPL",
+            adapter: mockAdapter
+        )
         
         // Simulate a price update through the adapter
         mockAdapter.simulatePriceUpdate(155.00)
@@ -36,16 +48,21 @@ struct StockDetailViewModelTests {
         // Give some time for the async update
         try await Task.sleep(for: .milliseconds(100))
         
-        #expect(viewModel.formattedCurrentPrice == "155.00")
-        #expect(viewModel.priceChangeColor == .green, "Price increase should show green color")
+        #expect(viewModel.price == "155.00")
+        #expect(viewModel.indicator.color == .green, "Price increase should show green color")
     }
     
     @Test("Connection status is properly exposed")
     func connectionStatusExposure() async throws {
-        let mockStock = StockSymbol(symbol: "AAPL", price: 150.00)
         let mockAdapter = MockStockDetailAdapter()
         
-        let viewModel = StockDetailViewModel(stock: mockStock, adapter: mockAdapter)
+        let viewModel = StockDetailViewModel(
+            price: "150.00",
+            indicator: .none,
+            id: "AAPL",
+            symbol: "AAPL",
+            adapter: mockAdapter
+        )
         
         #expect(viewModel.connectionStatus == .connected)
         
@@ -56,10 +73,15 @@ struct StockDetailViewModelTests {
     
     @Test("Reconnect functionality delegates to adapter")
     func reconnectFunctionality() async throws {
-        let mockStock = StockSymbol(symbol: "AAPL", price: 150.00)
         let mockAdapter = MockStockDetailAdapter()
         
-        let viewModel = StockDetailViewModel(stock: mockStock, adapter: mockAdapter)
+        let viewModel = StockDetailViewModel(
+            price: "150.00",
+            indicator: .none,
+            id: "AAPL",
+            symbol: "AAPL",
+            adapter: mockAdapter
+        )
         
         mockAdapter.connectionStatus = .disconnected
         
@@ -75,18 +97,23 @@ struct StockDetailViewModelTests {
     
     @Test("Price change calculations are correct")
     func priceChangeCalculations() async throws {
-        let mockStock = StockSymbol(symbol: "AAPL", price: 150.00)
         let mockAdapter = MockStockDetailAdapter()
         
-        let viewModel = StockDetailViewModel(stock: mockStock, adapter: mockAdapter)
+        let viewModel = StockDetailViewModel(
+            price: "150.00",
+            indicator: .none,
+            id: "AAPL",
+            symbol: "AAPL",
+            adapter: mockAdapter
+        )
         
         // Simulate a price decrease
         mockAdapter.simulatePriceUpdate(145.00)
         
         try await Task.sleep(for: .milliseconds(100))
         
-        #expect(viewModel.formattedPriceChange == "-5.00")
-        #expect(viewModel.priceChangeColor == .red, "Price decrease should show red color")
-        #expect(viewModel.priceChangeIcon == "arrow.down.right")
+        #expect(viewModel.price == "145.00")
+        #expect(viewModel.indicator.color == .red, "Price decrease should show red color")
+        #expect(viewModel.indicator.arrowIconName == "arrow.down")
     }
 }

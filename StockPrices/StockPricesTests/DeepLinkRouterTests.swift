@@ -6,9 +6,9 @@
 //
 
 import Foundation
-import SwiftUI
 import Testing
 @testable import StockPrices
+internal import SwiftUI
 
 @Suite("DeepLink Router Tests")
 @MainActor
@@ -27,7 +27,7 @@ struct DeepLinkRouterTests {
         if case .stockDetail(let symbol) = deepLink {
             #expect(symbol == "AAPL")
         } else {
-            #expect(false)
+            #expect(Bool(false))
         }
     }
         
@@ -39,7 +39,7 @@ struct DeepLinkRouterTests {
         if case .unknown(let urlString) = deepLink {
             #expect(urlString == "https://example.com")
         } else {
-            #expect(false)
+            #expect(Bool(false))
         }
     }
     
