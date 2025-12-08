@@ -18,7 +18,7 @@ iOS app using SwiftUI that displays real-time price updates for multiple stock s
 - ✅ **Unit Testing**: Test coverage for critical components
 - ✅ **Performance**: Efficient data updates and UI rendering
 
-## 🏗 Architecture
+## Architecture
 
 ### Design Pattern
 The application follows the **MVVM (Model-View-ViewModel)** pattern with **Combine** for reactive programming:
@@ -54,14 +54,14 @@ The application follows the **MVVM (Model-View-ViewModel)** pattern with **Combi
 - **PriceChangeIndicator**: Enum for price change visualization
 - **DeepLinkRouter**: URL routing and navigation management
 
-## 🧪 Testing
+## Testing
 
 The project includes examples of unit tests for critical components:
 - **StockFeedViewModelTests**: Tests for main feed functionality
 - **StockDetailViewModelTests**: Tests for detail view logic
 - **DeepLinkRouterTests**: Tests for routing
 
-## 👨‍💻 Developer Notes
+## Developer Notes
 
 **Created by**: Maxim Nikolaev  
 **Date**: December 8, 2025  
