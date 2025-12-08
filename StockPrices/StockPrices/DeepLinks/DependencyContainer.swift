@@ -37,13 +37,14 @@ class DependencyContainer: DependencyContainerProtocol {
     }
     
     func createStockDetailViewModel(for symbol: String) -> StockDetailViewModel? {
-        let stockVM = StockRowViewModel(
-            price: "0.00",
-            id: symbol,
-            symbol: symbol
-        )
         let adapter = createStockDetailAdapter()
-        return StockDetailViewModel(stockVM: stockVM, adapter: adapter)
+        return StockDetailViewModel(
+            price: "",
+            indicator: .none,
+            id: symbol,
+            symbol: symbol,
+            adapter: adapter
+        )
     }
 }
 
@@ -64,12 +65,12 @@ class MockDependencyContainer: DependencyContainerProtocol {
     }
     
     func createStockDetailViewModel(for symbol: String) -> StockDetailViewModel? {
-        let stockVM = StockRowViewModel(
-            price: "150.25",
-            id: symbol,
-            symbol: symbol
-        )
         let adapter = createStockDetailAdapter()
-        return StockDetailViewModel(stockVM: stockVM, adapter: adapter)
+        return StockDetailViewModel(
+            price: "150.25",
+            indicator: .none,
+            id: symbol,
+            symbol: symbol,
+            adapter: adapter)
     }
 }

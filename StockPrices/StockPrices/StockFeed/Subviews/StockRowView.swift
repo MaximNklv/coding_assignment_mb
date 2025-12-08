@@ -32,13 +32,10 @@ struct StockRowView: View {
                     .foregroundColor(.primary)
                     .contentTransition(.numericText())
                 
-                HStack(spacing: 4) {
+                if viewModel.indicator != .none {
                     Image(systemName: viewModel.indicator.arrowIconName)
-                        .font(.caption)
-                        .symbolEffect(.bounce, value: viewModel.price)
+                        .foregroundStyle(viewModel.indicator.color)
                 }
-                .foregroundColor(viewModel.indicator.color)
-                .contentTransition(.numericText())
             }
         }
         .padding(.vertical, 12)

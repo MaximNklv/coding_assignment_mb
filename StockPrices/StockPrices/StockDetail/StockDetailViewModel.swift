@@ -10,19 +10,31 @@ import SwiftUI
 import Combine
 
 @MainActor
-@Observable
-class StockDetailViewModel {
-    var stockVM: StockRowViewModel
+class StockDetailViewModel: ObservableObject {
+    @Published var price: String
+    @Published var indicator: PriceChangeIndicator
+    
+    let id: StockID
+    let symbol: String
     
     private let adapter: any StockDetailAdapterProtocol
     private var cancellables = Set<AnyCancellable>()
     
-    init(stockVM: StockRowViewModel, adapter: any StockDetailAdapterProtocol) {
-        self.stockVM = stockVM
+    init(
+        price: String,
+        indicator: PriceChangeIndicator,
+        id: StockID,
+        symbol: String,
+        adapter: any StockDetailAdapterProtocol
+    ) {
+        self.price = price
+        self.indicator = indicator
+        self.id = id
+        self.symbol = symbol
         self.adapter = adapter
         
         // Start tracking the symbol
-        adapter.startTracking(symbol: stockVM.id)
+        adapter.startTracking(symbol: id)
         
         // Subscribe to stock updates
         adapter.stockPublisher
@@ -30,8 +42,8 @@ class StockDetailViewModel {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] updatedStock in
                 guard let self = self else { return }
-                self.stockVM.price = String(format: "%.2f", updatedStock.price)
-                self.stockVM.indicator = updatedStock.isPositiveChange ? .up : .down
+                self.price = String(format: "%.2f", updatedStock.price)
+                self.indicator = updatedStock.isPositiveChange ? .up : .down
             }
             .store(in: &cancellables)
     }
@@ -45,7 +57,7 @@ class StockDetailViewModel {
     }
         
     var stockDescription: String {
-        switch stockVM.symbol {
+        switch symbol {
         case "AAPL":
             return "Apple Inc. is an American multinational technology company that designs, develops, and sells consumer electronics, computer software, and online services. The company is best known for its iPhone smartphones, iPad tablets, Mac computers, and Apple Watch smartwatches."
         case "GOOGL":

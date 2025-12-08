@@ -52,7 +52,7 @@ class StockFeedViewModel: ObservableObject {
     private func applyUpdates(_ symbols: [StockSymbol]) {
         for symbol in symbols {
             let price = String(format: "%.2f", symbol.price)
-            let indicator: StockRowViewModel.PriceChangeIndicator = symbol.isPositiveChange ? .up : .down
+            let indicator: PriceChangeIndicator = symbol.isPositiveChange ? .up : .down
             
             if let vm = stockModels[symbol.symbol] {
                 vm.price = price
