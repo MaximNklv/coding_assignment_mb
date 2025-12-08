@@ -95,7 +95,7 @@
 		94F4B79B2EDB27700053A26B = {
 			isa = PBXGroup;
 			children = (
-				94F4B7D22EDB28660053A26B /* Services */,
+				94F4B7D22EDB28660053A26B /* Websocket */,
 				94F4B7A62EDB27700053A26B /* StockPrices */,
 				94F4B7B42EDB27730053A26B /* StockPricesTests */,
 				94F4B7BE2EDB27730053A26B /* StockPricesUITests */,
@@ -113,13 +113,13 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		94F4B7D22EDB28660053A26B /* Services */ = {
+		94F4B7D22EDB28660053A26B /* Websocket */ = {
 			isa = PBXGroup;
 			children = (
 				94F4B7CE2EDB28040053A26B /* StockSymbol.swift */,
 				94F4B7D02EDB28170053A26B /* WebSocketManager.swift */,
 			);
-			path = Services;
+			path = Websocket;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
