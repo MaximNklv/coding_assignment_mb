@@ -51,6 +51,7 @@ struct StockRowView: View {
     StockRowView(
         viewModel: StockRowViewModel(
             price: "250.00",
+            indicator: .up,
             id: "AAPL",
             symbol: "AAPL"
         )

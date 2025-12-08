@@ -18,7 +18,7 @@ class StockRowViewModel: ObservableObject, Identifiable {
     
     init(
         price: String,
-        indicator: PriceChangeIndicator = .none,
+        indicator: PriceChangeIndicator,
         isPressed: Bool = false,
         id: StockID,
         symbol: String
