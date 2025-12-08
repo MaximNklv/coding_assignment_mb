@@ -30,6 +30,7 @@ class StockDataUpdatingService: StockDataUpdatingServiceProtocol {
     
     private let webSocketManager: WebSocketManager
     private var cancellables = Set<AnyCancellable>()
+    private var connectionCancellable: AnyCancellable?
     private var updatableStockModelsProvider: (() -> [StockID:StockRowViewModel])?
     
     init(
@@ -77,9 +78,8 @@ class StockDataUpdatingService: StockDataUpdatingServiceProtocol {
             .store(in: &cancellables)
         
         // Subscribe to WebSocketManager's connectionStatus publisher
-        webSocketManager.$connectionStatus
+        connectionCancellable = webSocketManager.$connectionStatus
             .assign(to: \.connectionStatus, on: self)
-            .store(in: &cancellables)
                 
         // Ensure connection is active
         if webSocketManager.connectionStatus == .disconnected {
