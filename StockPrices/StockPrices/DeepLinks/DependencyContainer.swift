@@ -10,7 +10,7 @@ import Foundation
 @MainActor
 protocol DependencyContainerProtocol {
     var webSocketManager: WebSocketManager { get }
-    var stockDataAdapter: any StockDataAdapterProtocol { get }
+    var stockDataService: any StockDataUpdatingServiceProtocol { get }
     var deepLinkRouter: DeepLinkRouter { get }
     
     func createStockFeedViewModel() -> StockFeedViewModel
@@ -22,14 +22,14 @@ protocol DependencyContainerProtocol {
 class DependencyContainer: DependencyContainerProtocol {
     lazy var webSocketManager: WebSocketManager = WebSocketManager()
     
-    lazy var stockDataAdapter: any StockDataAdapterProtocol = StockDataAdapter(
+    lazy var stockDataService: any StockDataUpdatingServiceProtocol = StockDataUpdatingService(
         webSocketManager: webSocketManager
     )
     
     lazy var deepLinkRouter: DeepLinkRouter = DeepLinkRouter(dependencyContainer: self)
     
     func createStockFeedViewModel() -> StockFeedViewModel {
-        StockFeedViewModel(adapter: stockDataAdapter)
+        StockFeedViewModel(service: stockDataService)
     }
     
     func createStockDetailAdapter() -> StockDetailAdapter {
@@ -52,12 +52,12 @@ class DependencyContainer: DependencyContainerProtocol {
 class MockDependencyContainer: DependencyContainerProtocol {
     lazy var webSocketManager: WebSocketManager = WebSocketManager()
     
-    lazy var stockDataAdapter: any StockDataAdapterProtocol = MockStockDataAdapter()
+    lazy var stockDataService: any StockDataUpdatingServiceProtocol = MockStockDataService()
     
     lazy var deepLinkRouter: DeepLinkRouter = DeepLinkRouter(dependencyContainer: self)
     
     func createStockFeedViewModel() -> StockFeedViewModel {
-        StockFeedViewModel(adapter: stockDataAdapter)
+        StockFeedViewModel(service: stockDataService)
     }
     
     func createStockDetailAdapter() -> StockDetailAdapter {

@@ -19,12 +19,12 @@ class StockFeedViewModel: ObservableObject {
         
     private var cancellables = Set<AnyCancellable>()
     private var updateTimer: Timer?
-    private let adapter: any StockDataAdapterProtocol
+    private let service: any StockDataUpdatingServiceProtocol
     
     init(
-        adapter: any StockDataAdapterProtocol
+        service: any StockDataUpdatingServiceProtocol
     ) {
-        self.adapter = adapter
+        self.service = service
         setupDataBinding()
     }
     
@@ -33,48 +33,33 @@ class StockFeedViewModel: ObservableObject {
     }
     
     func onDisappear() {
-        adapter.stopDataUpdates()
+        service.stopDataUpdates()
     }
     
     private func setupDataBinding() {
-        adapter.stocksPublisher.sink(receiveValue: { [weak self] symbols in
-            self?.applyUpdates(symbols)
+        service.stocksPublisher.sink(receiveValue: { [weak self] stockModels in
+            guard let self = self else { return }
+            self.stocks = stockModels
+            // update internal model cache
+            for stock in stockModels {
+                if self.stockModels[stock.id] == nil {
+                    self.stockModels[stock.id] = stock
+                }
+            }
         })
         .store(in: &cancellables)
         
-        adapter.connectionStatusPublisher
+        service.connectionStatusPublisher
             .sink { [weak self] status in
                 self?.updateConnectionStatus(status)
             }
             .store(in: &cancellables)
     }
-    
-    private func applyUpdates(_ symbols: [StockSymbol]) {
-        for symbol in symbols {
-            let price = String(format: "%.2f", symbol.price)
-            let indicator: PriceChangeIndicator = symbol.isPositiveChange ? .up : .down
-            
-            if let vm = stockModels[symbol.symbol] {
-                vm.price = price
-                vm.indicator = indicator
-            } else {
-                let vm = StockRowViewModel(
-                    price: price,
-                    id: symbol.symbol,
-                    symbol: symbol.symbol
-                )
-                stockModels[symbol.symbol] = vm
-            }
-        }
-
-        stocks = symbols
-            .sorted { $0.price > $1.price }
-            .map { stockModels[$0.symbol] }
-            .compactMap { $0 }
-    }
-    
+        
     private func loadInitialData() {
-        adapter.loadInitialStocks()
+        service.loadInitialData { [weak self] in
+            return self?.stockModels ?? [:]
+        }
     }
     
     private func updateConnectionStatus(_ status: WebSocketManager.ConnectionStatus) {
@@ -92,15 +77,15 @@ class StockFeedViewModel: ObservableObject {
     }
                 
     func reconnect() {
-        adapter.reconnect()
+        service.reconnect()
     }
     
     func startFeed() {
-        adapter.startDataUpdates()
+        service.startDataUpdates()
     }
     
     func stopFeed() {
-        adapter.stopDataUpdates()
+        service.stopDataUpdates()
     }
     
     func toggleConnection() {

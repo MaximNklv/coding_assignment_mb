@@ -10,7 +10,6 @@ import Foundation
 
 @MainActor
 protocol StockDetailAdapterProtocol: ObservableObject {
-    var stock: StockSymbol? { get }
     var connectionStatus: WebSocketManager.ConnectionStatus { get }
     var stockPublisher: AnyPublisher<StockSymbol?, Never> { get }
     

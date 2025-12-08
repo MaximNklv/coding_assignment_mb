@@ -9,7 +9,7 @@ import Combine
 import Foundation
 
 @MainActor
-class MockStockDataAdapter: StockDataAdapterProtocol {
+class MockStockDataService: StockDataUpdatingServiceProtocol {
     @Published var stocks: [StockSymbol] = [
         StockSymbol(symbol: "AAPL", price: 150.25),
         StockSymbol(symbol: "GOOGL", price: 2801.50),
@@ -19,13 +19,15 @@ class MockStockDataAdapter: StockDataAdapterProtocol {
     ]
     @Published var connectionStatus: WebSocketManager.ConnectionStatus = .connected
     
-    var stocksPublisher: Published<[StockSymbol]>.Publisher { $stocks }
+    var stocksPublisher: PassthroughSubject<[StockRowViewModel], Never> = .init()
     var connectionStatusPublisher: Published<WebSocketManager.ConnectionStatus>.Publisher { $connectionStatus }
     
-    func loadInitialStocks() {
-        // Mock implementation - stocks are already set
+    func loadInitialData(
+        updatableStockModelsProvider: @escaping () -> [StockID:StockRowViewModel]
+    ) {
+        
     }
-    
+
     func startDataUpdates() {
         // Mock implementation - simulate price updates
         Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
